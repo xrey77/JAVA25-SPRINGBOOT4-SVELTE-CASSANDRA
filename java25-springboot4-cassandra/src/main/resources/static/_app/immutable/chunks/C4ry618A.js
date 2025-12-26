@@ -1,0 +1,1 @@
+import"./DsnmJJEf.js";import"./5Fejy_cd.js";import{f as t,b as e}from"./DDowLfDM.js";var i=t('<div class="w-100 text-center">Copyright &copy 2025-2030, All rights reserve &copysr;</div>');function m(r){var o=i();e(r,o)}export{m as F};
