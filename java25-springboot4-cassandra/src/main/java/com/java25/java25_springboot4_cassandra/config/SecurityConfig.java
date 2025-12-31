@@ -12,7 +12,6 @@ import org.springframework.security.web.server.SecurityWebFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.reactive.CorsConfigurationSource;
 import org.springframework.web.cors.reactive.UrlBasedCorsConfigurationSource;
-
 import com.java25.java25_springboot4_cassandra.services.JwtUserDetailsService;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
@@ -20,10 +19,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.cassandra.repository.config.EnableReactiveCassandraRepositories;
-
 import java.util.List;
-
-import javax.crypto.SecretKey;
 
 @Configuration
 @EnableReactiveCassandraRepositories
@@ -39,44 +35,38 @@ public class SecurityConfig {
     }    
 
     @Bean
-    public SecurityWebFilterChain springSecurityFilterChain(ServerHttpSecurity http) {
+    public SecurityWebFilterChain securityWebFilterChain(ServerHttpSecurity http, CustomJwtAuthenticationEntryPoint entryPoint) {
         return http
-            .cors(Customizer.withDefaults())        		
+            .cors(Customizer.withDefaults())
             .csrf(csrf -> csrf.disable())
             .authorizeExchange(exchanges -> exchanges
-                .pathMatchers(
-                   "/v3/api-docs/**",      // Required for Swagger UI to fetch config/definition
-                   "/swagger-ui/**",       // Swagger UI assets
-                   "/swagger-ui.html",     // Legacy entry point
-                   "/webjars/**"           // Swagger UI webjar dependencies
-                   ).permitAll()            		
-            	.pathMatchers("/auth/**", "/take/**", "/_app/**", "/static/**", "/images/**", "/users/**", "/products/**").permitAll()
-                .pathMatchers("/", "/*.html", "/about", "/contact", "/profile").permitAll()
+                .pathMatchers("/auth/**", "/public/**", "/take/**", "/error").permitAll()
+                .pathMatchers("/listproducts", "/listcatalogs", "/searchproduct").permitAll()
+                .pathMatchers("/", "/index.html", "/about", "/contact", "/profile", "/static/**", "/vue/**", "/images/**", "/users/**", "/products/**").permitAll()
+                .pathMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                 .anyExchange().authenticated()
-            )            
-	        .oauth2ResourceServer(oauth2 -> oauth2
-	        .jwt(jwt -> jwt.jwtDecoder(jwtDecoder()))
-	        		)
-	        		.build();
-        
-//        .httpBasic(httpBasic -> {})
-//        .formLogin(formLogin -> {})
-//        .build();
-        
-    }    
-            
+            )
+            .oauth2ResourceServer(oauth2 -> oauth2
+                .jwt(jwt -> jwt.jwtDecoder(jwtDecoder()))
+            )
+            .exceptionHandling(exceptionHandling -> 
+                exceptionHandling.authenticationEntryPoint(entryPoint)
+            )
+            .build(); // Fixed: Ensure the method chain ends here
+    } 
+
     @Bean
     public PasswordEncoder passwordEncoder() {
         return PasswordEncoderFactories.createDelegatingPasswordEncoder();        
     }
 
     @Bean
-    public ReactiveJwtDecoder jwtDecoder() { // 6. Use ReactiveJwtDecoder
+    public ReactiveJwtDecoder jwtDecoder() {
+        // Use SecretKeySpec for HmacSHA signatures
         byte[] keyBytes = Decoders.BASE64.decode(secretKey);
-        SecretKey spec = Keys.hmacShaKeyFor(keyBytes);
+        javax.crypto.SecretKey spec = Keys.hmacShaKeyFor(keyBytes);
         return NimbusReactiveJwtDecoder.withSecretKey(spec).build();
     }
-    
     
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {

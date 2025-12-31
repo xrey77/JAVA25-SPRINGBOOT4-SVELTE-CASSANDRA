@@ -136,7 +136,11 @@
 		    <version>3.5.4</version>
 		</dependency>
 		
-
+		<dependency>
+		    <groupId>jakarta.servlet</groupId>
+		    <artifactId>jakarta.servlet-api</artifactId>
+		    <!-- Version is managed by Spring Boot; typically 6.1.x for Spring Boot 4 -->
+		</dependency>
 		<dependency>
 		    <groupId>org.springdoc</groupId>
 		    <artifactId>springdoc-openapi-starter-webflux-ui</artifactId>
