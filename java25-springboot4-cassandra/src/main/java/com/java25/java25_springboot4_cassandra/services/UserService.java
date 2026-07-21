@@ -113,6 +113,9 @@ public class UserService {
         return userRepository.findById(id)
                 .switchIfEmpty(Mono.error(new RuntimeException("User not found with id: " + id)))
                 .map(existingUser -> {
+                    existingUser.setFirstname(profileDtls.getFirstname());
+                    existingUser.setLastname(profileDtls.getLastname());
+                    existingUser.setMobile(profileDtls.getMobile());
                     modelMapper.map(profileDtls, existingUser);
                     return existingUser;
                 })

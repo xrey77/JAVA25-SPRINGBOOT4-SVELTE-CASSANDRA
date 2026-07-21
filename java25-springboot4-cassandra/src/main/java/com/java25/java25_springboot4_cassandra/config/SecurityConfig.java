@@ -42,7 +42,7 @@ public class SecurityConfig {
             .authorizeExchange(exchanges -> exchanges
                 .pathMatchers("/auth/**", "/public/**", "/take/**", "/error").permitAll()
                 .pathMatchers("/listproducts", "/listcatalogs", "/searchproduct").permitAll()
-                .pathMatchers("/", "/index.html", "/about", "/contact", "/profile", "/static/**", "/vue/**", "/images/**", "/users/**", "/products/**").permitAll()
+                .pathMatchers("/", "/index.html", "/about", "/contact", "/profile", "/static/**", "/_app/**", "/images/**", "/users/**", "/products/**").permitAll()
                 .pathMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                 .anyExchange().authenticated()
             )

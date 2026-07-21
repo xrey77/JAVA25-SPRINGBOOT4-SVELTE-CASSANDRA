@@ -36,7 +36,7 @@ public class CassandraConfig extends AbstractReactiveCassandraConfiguration {
     
     @Override
     public String getContactPoints() {
-        return "127.0.0.1:9042";
+        return "127.0.0.1";
     }
 
     @Override
@@ -45,13 +45,13 @@ public class CassandraConfig extends AbstractReactiveCassandraConfiguration {
     }
     
     
-    @Value("${spring.cassandra.schema-action:CREATE_IF_NOT_EXISTS}")
-    private String schemaAction;
+    // @Value("${spring.cassandra.schema-action:CREATE_IF_NOT_EXISTS}")
+    // private String schemaAction;
 
-    @Override
-    public SchemaAction getSchemaAction() {
-        return SchemaAction.valueOf(schemaAction.toUpperCase());
-    }    
+    // @Override
+    // public SchemaAction getSchemaAction() {
+    //     return SchemaAction.valueOf(schemaAction.toUpperCase());
+    // }    
     
     @Override
     protected DriverConfigLoaderBuilderConfigurer getDriverConfigLoaderBuilderConfigurer() {

@@ -46,9 +46,18 @@ public class GetUserId {
 	            map.put("message", "Your Details has successfully retrieved.");	            
 	            return ResponseEntity.ok((Object) map);
 	        })
-	        .switchIfEmpty(Mono.just(ResponseEntity.status(HttpStatus.NOT_FOUND)
-	            .body(Map.of("message", "User with ID " + id + " not found."))))
-	        .onErrorResume(e -> Mono.just(ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-	            .body(Map.of("message", "Internal error: " + e.getMessage()))));
-	}	
+	        .switchIfEmpty(Mono.defer(() -> {
+	            // Reactive equivalent of catching a "Not Found" situation
+	            Map<String, Object> errorMap = new LinkedHashMap<>();
+	            errorMap.put("message", "User not found with ID: " + id);
+	            return Mono.just(ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorMap));
+	        }))
+	        .onErrorResume(error -> {
+	            // Reactive equivalent of a catch block for Database/Cassandra/System errors
+	            Map<String, Object> errorMap = new LinkedHashMap<>();
+	            errorMap.put("message", "An error occurred while retrieving user details.");
+	            errorMap.put("error", error.getMessage());
+	            return Mono.just(ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(errorMap));
+	        });
+	}
 }

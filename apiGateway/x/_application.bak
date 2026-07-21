@@ -1,0 +1,14 @@
+spring:
+  cloud:
+    gateway:
+      routes:
+        - id: auth-service-signup
+          uri: lb://auth-service-signup
+          predicates:
+            - Path=/auth/v1/signup/**
+        - id: auth-service-signin
+          uri: lb://auth-service-signin
+          predicates:
+            - Path=/auth/v1/signin/**
+          filters:
+            - StripPrefix=1

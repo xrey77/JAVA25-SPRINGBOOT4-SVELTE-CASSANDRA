@@ -39,7 +39,8 @@ public class AuthService {
         modelMapper.map(registerDto, user);
                 	
         user.setId(UUID.randomUUID());
-        user.setRoleIds(Set.of("d38d6fc5-ed6a-4c90-a328-752001088834"));                    
+        user.setRoleIds(Set.of("e886a4b7-43fe-44e5-a973-95b152daa380"));  // ROLE_USER                  
+        // user.setRoleIds(Set.of("fdd7e02a-38c7-45bc-8749-1780f2ab6333"));  // ROLE_ADMIN                  
         user.setFirstname(registerDto.getFirstname());
         user.setLastname(registerDto.getLastname());
         user.setEmail(registerDto.getEmail());
