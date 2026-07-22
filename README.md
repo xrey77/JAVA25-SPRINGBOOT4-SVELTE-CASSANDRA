@@ -1,11 +1,10 @@
-<h3>Spring Boot 4 Microservice/API Gateway and Webflux, Svelte CLI and Reactive Cassandra SPA Start-up Project</h3>
+<h3>Spring Boot 4 Microservice/API Gateway, Reactive Webflux, Messaging, Svelte CLI and Cassandra SPA Start-up Project</h3>
 
 <p>Svelte Dependencies</p>
 <p>1. Node 22.12.0</p>
 <p>2. Npm 11.7.0</p>
 <p>3. Vite 7.1.7</p>
 <p>4. Svelte CLI 5.39.5</p>
-
 
 <p>Spring Boot Requirements: </p>
 <p>1. Java 25.01-Tem</p>
@@ -14,6 +13,7 @@
 <p>4. Spring Boot 4.0.1 / Spring Security 7 Programming</p>
 <p>5. Vite + Svelte - Typescript</p>
 <p>6. Install Google or Microsoft Authenticator in your Mobile Phone</p>
+<p>7. ActiveMQ-Artemis Messaging</p>
 
 <p>FEATURES:</p>
 <p>1. User Login, Logout and Account Registration</p>

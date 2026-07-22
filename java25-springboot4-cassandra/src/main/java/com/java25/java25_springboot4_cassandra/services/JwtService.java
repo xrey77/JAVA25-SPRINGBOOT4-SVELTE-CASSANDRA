@@ -11,13 +11,10 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
-
 import com.java25.java25_springboot4_cassandra.entities.User;
-
 import java.util.stream.Collectors;
 import java.nio.charset.StandardCharsets;
 import java.util.function.Function;
-
 
 @Service
 public class JwtService {
@@ -33,7 +30,7 @@ public class JwtService {
 
         return Jwts.builder()
                 .header().add("typ", "JWT").and()
-                .issuer("SUPERCAR INC.")
+                .issuer("NIKE INC.")
                 .subject(username)
                 .claim("role", authorities)
                 .issuedAt(new Date())										  // 1hr = 3600000 milliseconds
@@ -48,12 +45,11 @@ public class JwtService {
         return Keys.hmacShaKeyFor(keyBytes);
     }
 	
-    
 	private Claims extractAllClaims(String token) {
 		try {
 		return Jwts
-				.parser()            // Now returns JwtParserBuilder
-			    .verifyWith(getSigningKey2())               // Replaces setSigningKey()
+				.parser()            				 // Now returns JwtParserBuilder
+			    .verifyWith(getSigningKey2())        // Replaces setSigningKey()
 			    .build()                             // Builds the immutable JwtParser
 			    .parseSignedClaims(token)            // Replaces parseClaimsJws()
 			    .getPayload();  				
@@ -71,7 +67,6 @@ public class JwtService {
     		return null;
     	}
     }
-    
 	
     public String extractUsername(String token) {
         return extractClaim(token, Claims::getSubject);
@@ -80,13 +75,11 @@ public class JwtService {
     public Date extractExpiration(String token) {
         return extractClaim(token, Claims::getExpiration);
     }
-    
-    
+        
     private Boolean isTokenExpired(String token) {
         return extractExpiration(token).before(new Date());
     }
-	    
-    
+	        
     public Boolean validateToken(String token, UserDetails userDetails) {
     	try {
 	        final String username = extractUsername(token);

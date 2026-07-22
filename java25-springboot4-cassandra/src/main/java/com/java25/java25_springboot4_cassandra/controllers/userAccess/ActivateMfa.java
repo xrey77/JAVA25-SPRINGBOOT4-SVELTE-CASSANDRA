@@ -2,13 +2,13 @@ package com.java25.java25_springboot4_cassandra.controllers.userAccess;
 
 import java.util.Map;
 import java.util.UUID;
-
 import com.google.zxing.BarcodeFormat;
 import com.google.zxing.common.BitMatrix;
 import com.google.zxing.qrcode.QRCodeWriter;
 import com.java25.java25_springboot4_cassandra.dto.MfaActivateDto;
 import com.java25.java25_springboot4_cassandra.services.TwoFactorAuthService;
 import com.java25.java25_springboot4_cassandra.services.UserService;
+import com.java25.java25_springboot4_cassandra.services.JmsClientService;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 import java.io.ByteArrayOutputStream;
@@ -30,11 +30,15 @@ public class ActivateMfa {
 
     private final UserService userService;
     private final TwoFactorAuthService twoFactorAuthService;
+	private final JmsClientService jmsClientService;
 
-    // Standard constructor injection (Autowired is optional in modern Spring)
-    public ActivateMfa(TwoFactorAuthService twoFactorAuthService, UserService userService) {
+    public ActivateMfa(
+        TwoFactorAuthService twoFactorAuthService, 
+        UserService userService,
+        JmsClientService jmsClientService) {
         this.userService = userService;
         this.twoFactorAuthService = twoFactorAuthService;
+		this.jmsClientService = jmsClientService;
     }
 
     @PatchMapping(path="/mfa/activate/{id}")
@@ -43,7 +47,6 @@ public class ActivateMfa {
             @PathVariable UUID id) {
         
         return userService.getUserById(id)
-                // EXPLICIT TYPE HINT ADDED HERE
                 .<ResponseEntity<Map<String, String>>>flatMap(user -> {
                     if (mfaDto.isTwoFactorEnabled()) {
                         String secret = twoFactorAuthService.generateSecretKey();
@@ -53,13 +56,20 @@ public class ActivateMfa {
                             .subscribeOn(Schedulers.boundedElastic())
                             .flatMap(base64String -> 
                                 userService.enableMfa(id, secret, base64String)
+                                    .then(Mono.fromRunnable(() -> 
+                                        jmsClientService.sendMessage("mfa-activation-events", id + " mfa enabled")
+                                    ))
                                     .thenReturn(ResponseEntity.ok(Map.of(
                                         "message", "Multi-Factor Authenticator QR Code generated successfully, please scan, QRCODE using your mobile phone Authenticator",
                                         "qrcodeurl", base64String
                                     )))
-                            );
+                        );
+
                     } else {
                         return userService.disableMfa(id)
+                            .then(Mono.fromRunnable(() -> 
+                                jmsClientService.sendMessage("mfa-activation-events", id + " mfa disabled")
+                            ))
                             .thenReturn(ResponseEntity.ok(Map.of(
                                 "message", "Multi-Factor Authenticator has been disabled."
                             )));

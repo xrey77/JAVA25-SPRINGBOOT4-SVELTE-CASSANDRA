@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.java25.java25_springboot4_cassandra.entities.Product;
 import com.java25.java25_springboot4_cassandra.services.ProductService;
+import com.java25.java25_springboot4_cassandra.services.JmsClientService;
 import reactor.core.publisher.Mono;
 
 @RestController
@@ -18,9 +19,11 @@ import reactor.core.publisher.Mono;
 public class ProductList {
 
     private final ProductService productService;
+	private final JmsClientService jmsClientService;
 
-    public ProductList(ProductService productService) {
+    public ProductList(ProductService productService, JmsClientService jmsClientService) {
         this.productService = productService;
+		this.jmsClientService = jmsClientService;        
     }
 
     @GetMapping(path="/products/list/{page}")
@@ -47,6 +50,7 @@ public class ProductList {
             response.put("totpage", totalPage);
             response.put("totalrecords", totalRecords);
             response.put("products", products);
+            jmsClientService.sendMessage("product-list-events", " product list");
 
             return ResponseEntity.ok(response);
         });

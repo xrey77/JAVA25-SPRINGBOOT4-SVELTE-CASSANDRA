@@ -8,6 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import com.java25.java25_springboot4_cassandra.dto.ProfileDto;
 import com.java25.java25_springboot4_cassandra.services.UserService;
+import com.java25.java25_springboot4_cassandra.services.JmsClientService;
 import com.java25.java25_springboot4_cassandra.exceptions.ResourceNotFoundException;
 import reactor.core.publisher.Mono;
 
@@ -16,9 +17,11 @@ import reactor.core.publisher.Mono;
 public class UpdateProfile {
 
     private final UserService userService;
+	private final JmsClientService jmsClientService;
     
-    public UpdateProfile(UserService userService) {
+    public UpdateProfile(UserService userService, JmsClientService jmsClientService) {
         this.userService = userService;
+		this.jmsClientService = jmsClientService;
     }
 		
     @PatchMapping(path="/updateprofile/{id}")
@@ -27,6 +30,7 @@ public class UpdateProfile {
                 .switchIfEmpty(Mono.error(new ResourceNotFoundException("User with ID " + id + " not found.")))
                 .flatMap(user -> userService.updateUserProfile(id, profileDto)
                     .then(Mono.fromCallable(() -> {
+                        jmsClientService.sendMessage("profile-update-events", user.getUsername() + " profile updated");
                         Map<String, Object> response = new LinkedHashMap<>();
                         response.put("message", "You have updated your profile successfully.");
                         return ResponseEntity.ok(response);

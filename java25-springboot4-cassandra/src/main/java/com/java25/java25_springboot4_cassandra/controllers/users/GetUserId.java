@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.java25.java25_springboot4_cassandra.services.UserService;
+import com.java25.java25_springboot4_cassandra.services.JmsClientService;
 import reactor.core.publisher.Mono;
 
 @RestController
@@ -18,15 +19,20 @@ import reactor.core.publisher.Mono;
 public class GetUserId {
 
 	private final UserService userService;
+	private final JmsClientService jmsClientService;
 		
-	public GetUserId(UserService userService) {
+	public GetUserId(UserService userService, JmsClientService jmsClientService) {
 		this.userService = userService;		
+		this.jmsClientService = jmsClientService;		
 	}
 	
 	@GetMapping(path="/getuserid/{id}")
 	public Mono<ResponseEntity<Object>> getUserById(@PathVariable UUID id) {
 	    return userService.getUserById(id)
+
 	        .map(user -> {
+				jmsClientService.sendMessage("getuserid-events", user.getUsername() + " retrieved userid.");
+
 	            Map<String, Object> map = new LinkedHashMap<>();
 	            map.put("id", id);
 	            map.put("firstname", user.getFirstname());

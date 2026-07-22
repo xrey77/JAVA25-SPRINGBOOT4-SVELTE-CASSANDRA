@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.java25.java25_springboot4_cassandra.dto.AddproductDto;
 import com.java25.java25_springboot4_cassandra.services.ProductService;
+import com.java25.java25_springboot4_cassandra.services.JmsClientService;
 import reactor.core.publisher.Mono;
 
 @RestController
@@ -17,9 +18,11 @@ public class AddProduct {
 
 	
 	private final ProductService productService;
-	
-	public AddProduct(ProductService productService) {
+	private final JmsClientService jmsClientService;
+
+	public AddProduct(ProductService productService, JmsClientService jmsClientService) {
 		this.productService = productService;
+		this.jmsClientService = jmsClientService;
 	}
 	
 	@PostMapping("/addproduct")
@@ -36,6 +39,9 @@ public class AddProduct {
     		        } else {
     		        	
     		        	return productService.addToProduct(product)
+							.then(Mono.fromRunnable(() -> 
+								jmsClientService.sendMessage("new-product-events", product.getDescriptions() + " has been added")
+							))
     		        	    .thenReturn(ResponseEntity.status(HttpStatus.CREATED)
     		        	    .body(Map.of("message", "New Product is successfully added.")));
     		        }    		        		        	
