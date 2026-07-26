@@ -1,4 +1,4 @@
-<h3>Spring Boot 4 Microservice/API Gateway, Reactive Webflux, Messaging, Svelte CLI and Cassandra SPA Start-up Project</h3>
+<h3>Spring Boot 4 Monolith/Microservice API Gateway, Reactive Webflux, Messaging, Svelte CLI and Cassandra SPA Start-up Project</h3>
 
 <p>Svelte Dependencies</p>
 <p>1. Node 22.12.0</p>
